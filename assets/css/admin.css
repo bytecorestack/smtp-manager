@@ -1,0 +1,284 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
+
+/* =====================================================================
+   CSS Variables - Dark Theme (default)
+   ===================================================================== */
+:root,
+[data-bcs-smtp-theme="dark"] {
+  --bcs-smtp-bg:#0f1117;--bcs-smtp-surface:#181c27;--bcs-smtp-surface-2:#1e2333;--bcs-smtp-surface-3:#252a3d;
+  --bcs-smtp-border:rgba(255,255,255,.07);--bcs-smtp-border-light:rgba(255,255,255,.12);
+  --bcs-smtp-indigo:#6366f1;--bcs-smtp-indigo-h:#818cf8;--bcs-smtp-indigo-dim:rgba(99,102,241,.15);--bcs-smtp-indigo-glow:rgba(99,102,241,.25);
+  --bcs-smtp-emerald:#10b981;--bcs-smtp-emerald-dim:rgba(16,185,129,.15);
+  --bcs-smtp-amber:#f59e0b;--bcs-smtp-amber-dim:rgba(245,158,11,.12);
+  --bcs-smtp-rose:#f43f5e;--bcs-smtp-rose-dim:rgba(244,63,94,.12);
+  --bcs-smtp-sky:#38bdf8;
+  --bcs-smtp-text:#e2e8f0;--bcs-smtp-text-2:#94a3b8;--bcs-smtp-text-3:#64748b;
+  --bcs-smtp-font:'DM Sans',-apple-system,sans-serif;--bcs-smtp-mono:'DM Mono','Courier New',monospace;
+  --bcs-smtp-radius:10px;--bcs-smtp-radius-lg:16px;--bcs-smtp-radius-sm:6px;
+  --bcs-smtp-shadow:0 4px 24px rgba(0,0,0,.4);--bcs-smtp-t:.18s cubic-bezier(.4,0,.2,1);
+  --bcs-smtp-admin-bg:#0f1117;
+}
+
+html.wp-toolbar,body.wp-admin,#wpwrap,#wpcontent,#wpbody,#wpbody-content,#wpfooter { background:var(--bcs-smtp-admin-bg)!important; }
+
+.bcs-smtp-wrap,.bcs-smtp-wrap *{box-sizing:border-box}
+.bcs-smtp-wrap{font-family:var(--bcs-smtp-font);color:var(--bcs-smtp-text);max-width:none;width:100%;margin:0;padding:20px 20px 20px 0;overflow-x:hidden}
+.bcs-smtp-wrap h1,.bcs-smtp-wrap h2,.bcs-smtp-wrap h3{font-family:var(--bcs-smtp-font);color:var(--bcs-smtp-text)}
+.bcs-smtp-wrap .notice{display:none!important}
+.bcs-smtp-mono{font-family:var(--bcs-smtp-mono)}
+
+/* =====================================================================
+   Header
+   ===================================================================== */
+.bcs-smtp-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 24px;background:linear-gradient(135deg,var(--bcs-smtp-surface-2) 0%,#1a1f33 100%);border:1px solid var(--bcs-smtp-border);border-radius:var(--bcs-smtp-radius-lg);margin-bottom:24px}
+.bcs-smtp-header-left{display:flex;align-items:center;gap:14px;min-width:0}
+.bcs-smtp-header-right{display:flex;align-items:center;gap:10px}
+.bcs-smtp-header-icon{width:44px;height:44px;flex-shrink:0;background:var(--bcs-smtp-indigo-dim);border:1px solid var(--bcs-smtp-indigo);border-radius:var(--bcs-smtp-radius);display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px var(--bcs-smtp-indigo-glow)}
+.bcs-smtp-header-icon .dashicons{color:var(--bcs-smtp-indigo);font-size:22px;width:22px;height:22px}
+.bcs-smtp-header h1{font-size:22px;font-weight:600;margin:0;color:var(--bcs-smtp-text);line-height:1}
+.bcs-smtp-header-sub{font-size:13px;color:var(--bcs-smtp-text-2);margin:3px 0 0;font-weight:400}
+.bcs-smtp-header-badge{font-size:11px;font-family:var(--bcs-smtp-mono);background:var(--bcs-smtp-surface-3);border:1px solid var(--bcs-smtp-border);color:var(--bcs-smtp-text-3);padding:4px 10px;border-radius:100px;white-space:nowrap}
+@media(max-width:600px){
+  .bcs-smtp-header-right{width:100%;justify-content:flex-start;padding-left:58px}
+}
+
+/* =====================================================================
+   Nav Tabs
+   ===================================================================== */
+.bcs-smtp-tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:1px solid var(--bcs-smtp-border);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--bcs-smtp-surface-3) transparent}
+.bcs-smtp-tabs::-webkit-scrollbar{height:6px}
+.bcs-smtp-tabs::-webkit-scrollbar-track{background:transparent}
+.bcs-smtp-tabs::-webkit-scrollbar-thumb{background:var(--bcs-smtp-surface-3);border-radius:10px}
+.bcs-smtp-tab{display:inline-flex;align-items:center;gap:7px;padding:13px 18px;font-size:13px;font-weight:500;color:var(--bcs-smtp-text-2);border:none;background:transparent;border-bottom:4px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color var(--bcs-smtp-t),border-color var(--bcs-smtp-t);font-family:var(--bcs-smtp-font);text-decoration:none;white-space:nowrap;flex-shrink:0}
+.bcs-smtp-tab:hover{color:var(--bcs-smtp-text)}
+.bcs-smtp-tab.active{color:var(--bcs-smtp-indigo-h);font-weight:600;border-bottom:4px solid var(--bcs-smtp-indigo)}
+.bcs-smtp-tab .dashicons{font-size:16px;width:16px;height:16px}
+.bcs-smtp-tab-panel{display:none}
+.bcs-smtp-tab-panel.active{display:block}
+
+/* =====================================================================
+   Card
+   ===================================================================== */
+.bcs-smtp-card{background:var(--bcs-smtp-surface);border:1px solid var(--bcs-smtp-border);border-radius:var(--bcs-smtp-radius-lg);margin-bottom:20px;position:relative;overflow:hidden}
+.bcs-smtp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(99,102,241,.3),transparent)}
+.bcs-smtp-card-header{padding:20px 24px 16px;border-bottom:1px solid var(--bcs-smtp-border)}
+.bcs-smtp-card-body{padding:24px}
+.bcs-smtp-card-title{font-size:14px;font-weight:600;color:var(--bcs-smtp-text);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.bcs-smtp-card-title .dashicons{color:var(--bcs-smtp-indigo);font-size:16px;width:16px;height:16px}
+.bcs-smtp-card-desc{font-size:13px;color:var(--bcs-smtp-text-2);margin:0;line-height:1.6}
+
+/* =====================================================================
+   Grid
+   ===================================================================== */
+.bcs-smtp-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start;min-width:0}
+.bcs-smtp-grid>div{min-width:0}
+@media(max-width:900px){.bcs-smtp-grid{grid-template-columns:1fr}}
+
+/* =====================================================================
+   Stat Row
+   ===================================================================== */
+.bcs-smtp-stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--bcs-smtp-border)}
+.bcs-smtp-stat{flex:1;min-width:160px;padding:14px 16px;background:var(--bcs-smtp-surface-2);border:1px solid var(--bcs-smtp-border);border-radius:var(--bcs-smtp-radius);display:flex;align-items:center;gap:14px}
+.bcs-smtp-stat-icon{width:36px;height:36px;border-radius:var(--bcs-smtp-radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--bcs-smtp-indigo-dim);color:var(--bcs-smtp-indigo-h);border:1px solid rgba(99,102,241,.3)}
+.bcs-smtp-stat-icon .dashicons{font-size:18px;width:18px;height:18px}
+.bcs-smtp-stat-icon.good{background:var(--bcs-smtp-emerald-dim);color:var(--bcs-smtp-emerald);border-color:rgba(16,185,129,.3)}
+.bcs-smtp-stat-icon.bad{background:var(--bcs-smtp-rose-dim);color:var(--bcs-smtp-rose);border-color:rgba(244,63,94,.3)}
+.bcs-smtp-stat-body{min-width:0}
+.bcs-smtp-stat-value{font-size:20px;font-weight:600;color:var(--bcs-smtp-text);line-height:1;font-family:var(--bcs-smtp-mono)}
+.bcs-smtp-stat-label{font-size:11px;color:var(--bcs-smtp-text-3);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.bcs-smtp-stat-value.good{color:var(--bcs-smtp-emerald)}
+.bcs-smtp-stat-value.bad{color:var(--bcs-smtp-rose)}
+
+/* =====================================================================
+   Buttons
+   ===================================================================== */
+.bcs-smtp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:var(--bcs-smtp-radius);font-size:14px;font-weight:600;font-family:var(--bcs-smtp-font);cursor:pointer;border:none;transition:all var(--bcs-smtp-t);text-decoration:none;white-space:nowrap;line-height:1}
+.bcs-smtp-btn-primary{background:linear-gradient(135deg,var(--bcs-smtp-indigo),#7c3aed);color:#fff;box-shadow:0 4px 14px var(--bcs-smtp-indigo-glow)}
+.bcs-smtp-btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--bcs-smtp-indigo-glow);color:#fff}
+.bcs-smtp-btn-primary:active{transform:translateY(0)}
+.bcs-smtp-btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.bcs-smtp-btn-secondary{background:var(--bcs-smtp-surface-2);border:1px solid var(--bcs-smtp-border-light);color:var(--bcs-smtp-text-2)}
+.bcs-smtp-btn-secondary:hover{background:var(--bcs-smtp-surface-3);color:var(--bcs-smtp-text)}
+.bcs-smtp-btn-danger{background:var(--bcs-smtp-rose-dim);border:1px solid rgba(244,63,94,.3);color:var(--bcs-smtp-rose)}
+.bcs-smtp-btn-danger:hover{background:var(--bcs-smtp-rose);color:#fff}
+.bcs-smtp-btn-sm{padding:7px 14px;font-size:12px}
+.bcs-smtp-btn .dashicons{font-size:16px;width:16px;height:16px}
+.bcs-smtp-btn-full{width:100%}
+
+/* =====================================================================
+   Toggle (on/off switch)
+   ===================================================================== */
+.bcs-smtp-toggle{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+.bcs-smtp-toggle input{display:none}
+.bcs-smtp-toggle-slider{position:absolute;inset:0;cursor:pointer;background:var(--bcs-smtp-surface-3);border-radius:100px;border:1px solid var(--bcs-smtp-border-light);transition:all var(--bcs-smtp-t)}
+.bcs-smtp-toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:50%;transform:translateY(-50%);background:var(--bcs-smtp-text-3);border-radius:50%;transition:all var(--bcs-smtp-t)}
+.bcs-smtp-toggle input:checked+.bcs-smtp-toggle-slider{background:var(--bcs-smtp-indigo);border-color:var(--bcs-smtp-indigo)}
+.bcs-smtp-toggle input:checked+.bcs-smtp-toggle-slider::before{transform:translate(20px,-50%);background:#fff}
+
+.bcs-smtp-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bcs-smtp-toggle-row-info{flex:1}
+.bcs-smtp-toggle-row-label{font-size:14px;font-weight:600;color:var(--bcs-smtp-text)}
+.bcs-smtp-toggle-row-desc{font-size:12px;color:var(--bcs-smtp-text-3);margin-top:2px}
+
+/* =====================================================================
+   Accordion
+   ===================================================================== */
+.bcs-smtp-accordion{border:1px solid var(--bcs-smtp-border);border-radius:var(--bcs-smtp-radius);margin-top:16px;overflow:hidden}
+.bcs-smtp-accordion-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bcs-smtp-surface-2);cursor:pointer;user-select:none;transition:background var(--bcs-smtp-t);border:none;width:100%;text-align:left;font-family:var(--bcs-smtp-font)}
+.bcs-smtp-accordion-head:hover{background:var(--bcs-smtp-surface-3)}
+.bcs-smtp-accordion-head-left{display:flex;align-items:center;gap:10px}
+.bcs-smtp-accordion-head-icon{width:32px;height:32px;border-radius:var(--bcs-smtp-radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bcs-smtp-accordion-head-icon .dashicons{font-size:16px;width:16px;height:16px}
+.bcs-smtp-accordion-head-title{font-size:13px;font-weight:600;color:var(--bcs-smtp-text)}
+.bcs-smtp-accordion-head-desc{font-size:12px;color:var(--bcs-smtp-text-2);margin-top:1px}
+.bcs-smtp-accordion-chevron{color:var(--bcs-smtp-text-3);transition:transform var(--bcs-smtp-t);font-size:16px;width:16px;height:16px}
+.bcs-smtp-accordion.open .bcs-smtp-accordion-chevron{transform:rotate(180deg)}
+.bcs-smtp-accordion-body{display:none;padding:18px;border-top:1px solid var(--bcs-smtp-border);background:var(--bcs-smtp-bg)}
+.bcs-smtp-accordion.open .bcs-smtp-accordion-body{display:block}
+.bcs-smtp-accordion-header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--bcs-smtp-surface-2);cursor:pointer;user-select:none;transition:background var(--bcs-smtp-t);border:none;width:100%;text-align:left;font-family:var(--bcs-smtp-font);font-size:13px;font-weight:600;color:var(--bcs-smtp-text)}
+.bcs-smtp-accordion-header:hover{background:var(--bcs-smtp-surface-3)}
+.bcs-smtp-accordion-arrow{transition:transform var(--bcs-smtp-t);color:var(--bcs-smtp-text-3);font-size:16px;width:16px;height:16px}
+
+/* =====================================================================
+   Fields / Inputs
+   ===================================================================== */
+.bcs-smtp-field{margin-top:14px}
+.bcs-smtp-field-label{font-size:12px;color:var(--bcs-smtp-text-2);display:block;margin-bottom:6px}
+.bcs-smtp-input{width:100%;padding:10px 14px;background:var(--bcs-smtp-surface-2)!important;border:1px solid var(--bcs-smtp-border-light)!important;border-radius:var(--bcs-smtp-radius-sm);color:var(--bcs-smtp-text)!important;font-size:13px;font-family:var(--bcs-smtp-mono);transition:border-color var(--bcs-smtp-t),box-shadow var(--bcs-smtp-t);outline:none;box-sizing:border-box;box-shadow:none!important}
+input.bcs-smtp-input,select.bcs-smtp-input{height:38px!important;min-height:38px}
+.bcs-smtp-input:focus{border-color:var(--bcs-smtp-indigo)!important;box-shadow:0 0 0 3px var(--bcs-smtp-indigo-dim)!important}
+textarea.bcs-smtp-input{font-family:var(--bcs-smtp-font);resize:vertical;min-height:60px;height:auto!important}
+select.bcs-smtp-input{appearance:none!important;-webkit-appearance:none!important;padding-right:36px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:12px!important;cursor:pointer}
+select.bcs-smtp-input option{background:var(--bcs-smtp-surface-2);color:var(--bcs-smtp-text)}
+.bcs-smtp-field-group{display:flex;flex-direction:column;gap:12px}
+
+/* Two-up field row — e.g. From Email/Name, Host/Port, Username/Password, Recipients/Frequency */
+.bcs-smtp-field-row{display:flex;gap:16px;margin-top:14px}
+.bcs-smtp-field-row .bcs-smtp-field{flex:1;min-width:0;margin-top:0}
+@media(max-width:600px){
+  .bcs-smtp-field-row{flex-direction:column;gap:14px}
+}
+
+/* Password field — show/hide eye toggle */
+.bcs-smtp-pw-wrap{position:relative}
+.bcs-smtp-pw-wrap input{padding-right:40px!important}
+.bcs-smtp-pw-eye{position:absolute;top:50%;right:6px;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:28px;height:28px;background:transparent;border:none;cursor:pointer;color:var(--bcs-smtp-text-3);border-radius:4px;transition:color var(--bcs-smtp-t),background var(--bcs-smtp-t)}
+.bcs-smtp-pw-eye:hover{color:var(--bcs-smtp-text);background:var(--bcs-smtp-surface-3)}
+.bcs-smtp-pw-eye .dashicons{font-size:16px;width:16px;height:16px}
+
+/* Cancel-password-change link — pulses briefly each time it's revealed */
+@keyframes bcs-smtp-pw-cancel-pulse{
+  0%{background:rgba(99,102,241,.3);box-shadow:0 0 0 4px rgba(99,102,241,.2)}
+  100%{background:transparent;box-shadow:0 0 0 0 rgba(99,102,241,0)}
+}
+#bcs-smtp-pw-cancel-row{animation:bcs-smtp-pw-cancel-pulse 1.6s ease-out;border-radius:6px;padding:4px 8px;margin-left:-8px}
+
+/* =====================================================================
+   Checkboxes / Radio
+   ===================================================================== */
+.bcs-smtp-check-list{display:flex;flex-direction:column;gap:10px}
+.bcs-smtp-check-item{display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:10px 12px;border-radius:var(--bcs-smtp-radius-sm);border:1px solid transparent;transition:border-color var(--bcs-smtp-t),background var(--bcs-smtp-t)}
+.bcs-smtp-check-item:hover{background:var(--bcs-smtp-surface);border-color:var(--bcs-smtp-border)}
+.bcs-smtp-check-item input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:4px;flex-shrink:0;margin-top:2px;border:1.5px solid var(--bcs-smtp-border-light);background:var(--bcs-smtp-surface-2);cursor:pointer;transition:all var(--bcs-smtp-t);position:relative}
+.bcs-smtp-check-item input[type="checkbox"]:checked{background:var(--bcs-smtp-indigo);border-color:var(--bcs-smtp-indigo)}
+.bcs-smtp-check-item input[type="checkbox"]:checked::after{content:'';position:absolute;left:4px;top:1px;width:5px;height:9px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg)}
+.bcs-smtp-check-item input[type="radio"]{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;flex-shrink:0;border:2px solid var(--bcs-smtp-border-light);background:var(--bcs-smtp-surface-2);cursor:pointer;transition:all var(--bcs-smtp-t);position:relative}
+.bcs-smtp-check-item input[type="radio"]:checked{border-color:var(--bcs-smtp-indigo);background:var(--bcs-smtp-indigo);box-shadow:inset 0 0 0 3px var(--bcs-smtp-surface-2)}
+.bcs-smtp-check-label-title{font-size:13px;color:var(--bcs-smtp-text);font-weight:500}
+.bcs-smtp-check-label-desc{font-size:11.5px;color:var(--bcs-smtp-text-3);margin-top:1px}
+
+/* =====================================================================
+   Alert
+   ===================================================================== */
+.bcs-smtp-alert{display:flex;gap:12px;padding:14px 16px;border-radius:var(--bcs-smtp-radius);margin-bottom:16px;font-size:13px;line-height:1.6}
+.bcs-smtp-alert .dashicons{flex-shrink:0;font-size:18px;width:18px;height:18px;margin-top:1px}
+.bcs-smtp-alert-content{flex:1}
+.bcs-smtp-alert-title{font-weight:600;margin-bottom:4px}
+.bcs-smtp-alert-warning{background:var(--bcs-smtp-amber-dim);border:1px solid rgba(245,158,11,.2)}
+.bcs-smtp-alert-warning .dashicons{color:var(--bcs-smtp-amber)}
+.bcs-smtp-alert-error{background:var(--bcs-smtp-rose-dim);border:1px solid rgba(244,63,94,.25)}
+.bcs-smtp-alert-error .dashicons{color:var(--bcs-smtp-rose)}
+.bcs-smtp-alert-success{background:var(--bcs-smtp-emerald-dim);border:1px solid rgba(16,185,129,.25)}
+.bcs-smtp-alert-success .dashicons{color:var(--bcs-smtp-emerald)}
+.bcs-smtp-alert-info{background:var(--bcs-smtp-indigo-dim);border:1px solid rgba(99,102,241,.2)}
+.bcs-smtp-alert-info .dashicons{color:var(--bcs-smtp-indigo-h)}
+
+/* =====================================================================
+   Server / Config Grid
+   ===================================================================== */
+.bcs-smtp-server-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bcs-smtp-server-row{display:flex;flex-direction:column;gap:3px;padding:10px 12px;background:var(--bcs-smtp-surface-2);border-radius:var(--bcs-smtp-radius-sm)}
+.bcs-smtp-server-key{font-size:11px;color:var(--bcs-smtp-text-3)}
+.bcs-smtp-server-val{font-size:12px;font-family:var(--bcs-smtp-mono);color:var(--bcs-smtp-text)}
+.bcs-smtp-server-val.good{color:var(--bcs-smtp-emerald)}
+.bcs-smtp-server-val.bad{color:var(--bcs-smtp-rose)}
+
+/* =====================================================================
+   Badge
+   ===================================================================== */
+.bcs-smtp-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 10px;border-radius:100px;font-weight:500;font-family:var(--bcs-smtp-mono);white-space:nowrap}
+.bcs-smtp-badge-success{background:var(--bcs-smtp-emerald-dim);color:var(--bcs-smtp-emerald);border:1px solid rgba(16,185,129,.3)}
+.bcs-smtp-badge-error{background:var(--bcs-smtp-rose-dim);color:var(--bcs-smtp-rose);border:1px solid rgba(244,63,94,.3)}
+.bcs-smtp-badge-warning{background:var(--bcs-smtp-amber-dim);color:var(--bcs-smtp-amber);border:1px solid rgba(245,158,11,.3)}
+
+/* =====================================================================
+   Tables — test log / incidents / change log
+   ===================================================================== */
+.bcs-smtp-table-wrap{overflow-x:auto;margin-top:4px}
+.bcs-smtp-table{width:100%;border-collapse:collapse;font-size:12px}
+.bcs-smtp-table th{text-align:left;padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--bcs-smtp-text-3);border-bottom:1px solid var(--bcs-smtp-border);white-space:nowrap}
+.bcs-smtp-table td{padding:9px 10px;border-bottom:1px solid var(--bcs-smtp-border);color:var(--bcs-smtp-text);vertical-align:middle}
+.bcs-smtp-table tr:last-child td{border-bottom:none}
+.bcs-smtp-table tr:hover td{background:var(--bcs-smtp-surface-2)}
+.bcs-smtp-table tbody tr{transition:background var(--bcs-smtp-t)}
+
+/* Skeleton loader — Email Log table while an AJAX filter request is in flight */
+@keyframes bcs-smtp-shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+.bcs-smtp-skel{display:inline-block;height:10px;border-radius:4px;background:linear-gradient(90deg,var(--bcs-smtp-surface-2) 25%,rgba(255,255,255,.07) 50%,var(--bcs-smtp-surface-2) 75%);background-size:800px 100%;animation:bcs-smtp-shimmer 1.4s infinite linear}
+.bcs-smtp-skeleton-row td{padding:9px 10px}
+
+/* =====================================================================
+   Misc
+   ===================================================================== */
+.bcs-smtp-divider{height:1px;background:var(--bcs-smtp-border);margin:20px 0}
+.bcs-smtp-hidden{display:none!important}
+@keyframes bcs-smtp-spin{to{transform:rotate(360deg)}}
+.bcs-smtp-spinning{animation:bcs-smtp-spin .7s linear infinite;display:inline-block}
+details summary{list-style:none}
+details summary::-webkit-details-marker{display:none}
+
+/* Tab link in alerts */
+.bcs-smtp-tab-link{color:var(--bcs-smtp-indigo-h);text-decoration:underline;cursor:pointer}
+.bcs-smtp-tab-link:hover{color:var(--bcs-smtp-indigo)}
+
+/* =====================================================================
+   Mobile-only overrides (all panels)
+   ===================================================================== */
+@media(max-width:600px){
+  /* All buttons full-width on mobile, every tab */
+  .bcs-smtp-btn{width:100%}
+
+  /* Settings — saved-password row: input full width, Change button drops to its own line */
+  #bcs-smtp-pw-display{flex-wrap:wrap}
+  #bcs-smtp-pw-display input{flex:1 1 100%!important;width:100%!important}
+
+  /* Email Log filters — date range & status dropdowns full width */
+  #bcs-smtp-log-date-range,
+  #bcs-smtp-log-status{width:100%!important;min-width:0!important}
+
+  /* Email Log pagination — Prev/Next stay on one row, left & right */
+  #bcs-smtp-log-pagination{justify-content:space-between;flex-wrap:nowrap}
+  #bcs-smtp-log-prev,
+  #bcs-smtp-log-next{width:auto!important;flex-shrink:0}
+
+  /* Email Report — 4 summary stat boxes as a 2-column (50%) grid, without overflowing the card */
+  .bcs-smtp-report-stats{grid-template-columns:repeat(2,1fr)!important}
+  .bcs-smtp-report-stats .bcs-smtp-stat{min-width:0}
+
+  /* Schedule Report — frequency select full-width */
+  #bcs-smtp-report-frequency{max-width:none!important;width:100%!important}
+}
+
+/* "Failure types detected" list — ensure bullet markers render, on every device */
+.bcs-smtp-alert-content ul{list-style:disc;list-style-position:inside;margin:6px 0 0;padding:0}
+.bcs-smtp-alert-content li{margin-bottom:4px}
