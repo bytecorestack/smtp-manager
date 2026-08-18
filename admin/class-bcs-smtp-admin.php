@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin interface — SMTP Manager
+ * Admin interface — ByteCoreStack - SMTP & Health Monitor
  *
  * @package BCS_SMTP_Manager
  * @since   1.0
@@ -31,7 +31,7 @@ class BCS_SMTP_Admin {
 
 	public function add_admin_menu() {
 		add_options_page(
-			__( 'SMTP Manager – Email Logs, Monitoring & Alerts', 'bcs-smtp-manager' ),
+			__( 'ByteCoreStack - SMTP & Health Monitor', 'bcs-smtp-manager' ),
 			__( 'SMTP Manager', 'bcs-smtp-manager' ),
 			'manage_options',
 			'bcs-smtp-manager',
@@ -49,7 +49,7 @@ class BCS_SMTP_Admin {
 		}
 		wp_add_dashboard_widget(
 			'bcs_smtp_dashboard_widget',
-			__( 'SMTP Manager – Email Logs, Monitoring & Alerts', 'bcs-smtp-manager' ),
+			__( 'ByteCoreStack - SMTP & Health Monitor', 'bcs-smtp-manager' ),
 			array( $this, 'render_dashboard_widget' )
 		);
 	}
@@ -468,7 +468,7 @@ class BCS_SMTP_Admin {
 
 		ob_start();
 		if ( empty( $result['rows'] ) ) {
-			echo '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--bcs-smtp-text-3)">' . esc_html__( 'No emails found matching your filters.', 'bcs-smtp-manager' ) . '</td></tr>';
+			echo '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--bcs-smtp-text-3)">' . esc_html__( 'No emails found matching your filters.', 'bcs-smtp-manager' ) . '</td></tr>';
 		} else {
 			foreach ( $result['rows'] as $row ) {
 				$this->render_email_log_row( $row );
@@ -583,6 +583,49 @@ class BCS_SMTP_Admin {
 		$mode  = get_option( 'bcs_log_prune_mode',  'days' );
 		$value = (int) get_option( 'bcs_log_prune_value', 30 );
 		$this->db->prune_email_log( $mode, $value );
+
+		// Failed-email bodies get their own, typically shorter, retention window.
+		$this->db->clear_old_failed_bodies( (int) get_option( BCS_SMTP_OPT_FAILED_BODY_RETENTION_DAYS, 7 ) );
+	}
+
+	/* ─────────────────────────────────────────────────────────────────── */
+	/* AJAX — Resend a failed email                                          */
+	/* ─────────────────────────────────────────────────────────────────── */
+
+	public function ajax_resend_email() {
+		check_ajax_referer( 'bcs_smtp_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( __( 'Permission denied.', 'bcs-smtp-manager' ) ); }
+
+		$log_id = isset( $_POST['log_id'] ) ? absint( $_POST['log_id'] ) : 0;
+		if ( ! $log_id ) { wp_send_json_error( __( 'Missing log entry ID.', 'bcs-smtp-manager' ) ); }
+
+		if ( $this->is_rate_limited( 'resend_' . $log_id, 30 ) ) {
+			wp_send_json_error( __( 'Please wait 30 seconds before resending this email again.', 'bcs-smtp-manager' ) );
+		}
+
+		$result = $this->mailer->resend_stored_email( $log_id );
+		if ( $result['success'] ) {
+			wp_send_json_success( array( 'message' => $result['message'] ) );
+		}
+		wp_send_json_error( $result['message'] );
+	}
+
+	/* ─────────────────────────────────────────────────────────────────── */
+	/* AJAX — Save Resend settings                                           */
+	/* ─────────────────────────────────────────────────────────────────── */
+
+	public function ajax_save_resend_settings() {
+		check_ajax_referer( 'bcs_smtp_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( __( 'Permission denied.', 'bcs-smtp-manager' ) ); }
+
+		$enabled = ! empty( $_POST['store_failed_body'] );
+		$days    = isset( $_POST['retention_days'] ) ? absint( $_POST['retention_days'] ) : 7;
+		$days    = max( 1, min( 30, $days ) );
+
+		update_option( BCS_SMTP_OPT_STORE_FAILED_BODY, $enabled );
+		update_option( BCS_SMTP_OPT_FAILED_BODY_RETENTION_DAYS, $days );
+
+		wp_send_json_success( array( 'message' => __( 'Resend settings saved.', 'bcs-smtp-manager' ) ) );
 	}
 
 	/* ─────────────────────────────────────────────────────────────────── */
@@ -837,7 +880,7 @@ class BCS_SMTP_Admin {
           <p style="margin:0 0 4px;font-size:12px;color:#64748b">
             <a href="' . esc_url( $site_url ) . '" style="color:#6366f1;text-decoration:none;font-weight:600">' . esc_html( $site_name ) . '</a>
           </p>
-          <p style="margin:0;font-size:11px;color:#94a3b8">Automated report by <strong>SMTP Manager</strong> &bull; <a href="' . esc_url( $site_url ) . '/wp-admin/options-general.php?page=bcs-smtp-manager" style="color:#94a3b8;text-decoration:none">Manage settings</a></p>
+          <p style="margin:0;font-size:11px;color:#94a3b8">Automated report by <strong>ByteCoreStack SMTP</strong> &bull; <a href="' . esc_url( $site_url ) . '/wp-admin/options-general.php?page=bcs-smtp-manager" style="color:#94a3b8;text-decoration:none">Manage settings</a></p>
         </td>
       </tr>
     </table>
@@ -856,6 +899,10 @@ class BCS_SMTP_Admin {
 			'unconfirmed' => array( 'class' => 'bcs-smtp-badge-warning', 'label' => __( '? Unconfirmed', 'bcs-smtp-manager' ) ),
 		);
 		$st = isset( $status_map[ $row['status'] ] ) ? $status_map[ $row['status'] ] : array( 'class' => '', 'label' => esc_html( $row['status'] ) );
+
+		$is_failed    = 'failed' === $row['status'];
+		$has_body     = ! empty( $row['body'] );
+		$resend_count = isset( $row['resend_count'] ) ? (int) $row['resend_count'] : 0;
 		?>
 		<tr>
 			<td style="font-size:11px;white-space:nowrap;font-family:monospace"><?php echo esc_html( wp_date( 'M j, Y g:i A', strtotime( $row['sent_at'] ) ) ); ?></td>
@@ -864,6 +911,29 @@ class BCS_SMTP_Admin {
 			<td style="font-size:11px;font-family:monospace;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><?php echo esc_html( $row['to_address'] ); ?></td>
 			<td><span class="bcs-smtp-badge <?php echo esc_attr( $st['class'] ); ?>"><?php echo esc_html( $st['label'] ); ?></span></td>
 			<td style="font-size:10px;color:var(--bcs-smtp-text-3);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="<?php echo esc_attr( $row['error_msg'] ); ?>"><?php echo esc_html( $row['error_msg'] ?: '—' ); ?></td>
+			<td style="white-space:nowrap">
+				<?php if ( $is_failed ) : ?>
+					<button type="button"
+						class="bcs-smtp-btn bcs-smtp-btn-secondary bcs-smtp-btn-sm bcs-smtp-resend-btn"
+						data-log-id="<?php echo esc_attr( $row['id'] ); ?>"
+						<?php echo $has_body ? '' : 'disabled title="' . esc_attr__( 'No stored content — enable "Store failed email content" in the Config tab before this failure occurred.', 'bcs-smtp-manager' ) . '"'; ?>>
+						<span class="dashicons dashicons-controls-repeat"></span><?php esc_html_e( 'Resend', 'bcs-smtp-manager' ); ?>
+					</button>
+					<?php if ( $resend_count > 0 ) : ?>
+						<div style="font-size:10px;color:var(--bcs-smtp-text-3);margin-top:4px">
+							<?php
+							printf(
+								/* translators: %d: number of times this email has been resent. */
+								esc_html( _n( 'Resent %d time', 'Resent %d times', $resend_count, 'bcs-smtp-manager' ) ),
+								esc_html( $resend_count )
+							);
+							?>
+						</div>
+					<?php endif; ?>
+				<?php else : ?>
+					<span style="color:var(--bcs-smtp-text-3)">—</span>
+				<?php endif; ?>
+			</td>
 		</tr>
 		<?php
 	}
@@ -909,6 +979,10 @@ class BCS_SMTP_Admin {
 		$report_schedule_enabled = (bool) get_option( 'bcs_report_schedule_enabled', false );
 		$report_emails           = get_option( 'bcs_report_emails', '' );
 		$report_frequency        = get_option( 'bcs_report_frequency', 'weekly' );
+
+		// Resend settings
+		$store_failed_body     = (bool) get_option( BCS_SMTP_OPT_STORE_FAILED_BODY, false );
+		$failed_body_retention = (int) get_option( BCS_SMTP_OPT_FAILED_BODY_RETENTION_DAYS, 7 );
 		?>
 		<div class="bcs-smtp-wrap wrap">
 
@@ -919,7 +993,7 @@ class BCS_SMTP_Admin {
 						<span class="dashicons dashicons-email-alt"></span>
 					</div>
 					<div>
-						<h1><?php esc_html_e( 'SMTP Manager – Email Logs, Monitoring & Alerts', 'bcs-smtp-manager' ); ?></h1>
+						<h1><?php esc_html_e( 'ByteCoreStack - SMTP & Health Monitor', 'bcs-smtp-manager' ); ?></h1>
 						<p class="bcs-smtp-header-sub"><?php esc_html_e( 'WordPress email monitoring & alerting by ByteCore Stack', 'bcs-smtp-manager' ); ?></p>
 					</div>
 				</div>
@@ -1269,10 +1343,11 @@ class BCS_SMTP_Admin {
 									<th><?php esc_html_e( 'To', 'bcs-smtp-manager' ); ?></th>
 									<th><?php esc_html_e( 'Status', 'bcs-smtp-manager' ); ?></th>
 									<th><?php esc_html_e( 'Error', 'bcs-smtp-manager' ); ?></th>
+									<th><?php esc_html_e( 'Actions', 'bcs-smtp-manager' ); ?></th>
 								</tr>
 							</thead>
 							<tbody id="bcs-smtp-log-tbody">
-								<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--bcs-smtp-text-3)"><?php esc_html_e( 'Loading…', 'bcs-smtp-manager' ); ?></td></tr>
+								<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--bcs-smtp-text-3)"><?php esc_html_e( 'Loading…', 'bcs-smtp-manager' ); ?></td></tr>
 							</tbody>
 						</table>
 					</div>
@@ -1814,7 +1889,37 @@ class BCS_SMTP_Admin {
 								</div>
 								<div class="bcs-smtp-alert bcs-smtp-alert-warning" style="margin-top:14px;margin-bottom:0">
 									<span class="dashicons dashicons-warning"></span>
-									<div class="bcs-smtp-alert-content" style="font-size:11.5px"><?php esc_html_e( 'Email body content is', 'bcs-smtp-manager' ); ?> <strong><?php esc_html_e( 'never', 'bcs-smtp-manager' ); ?></strong> <?php esc_html_e( 'stored or logged — only metadata.', 'bcs-smtp-manager' ); ?></div>
+									<div class="bcs-smtp-alert-content" style="font-size:11.5px"><?php esc_html_e( 'Email body content is', 'bcs-smtp-manager' ); ?> <strong><?php esc_html_e( 'never', 'bcs-smtp-manager' ); ?></strong> <?php esc_html_e( 'stored by default — only metadata. The optional Resend feature below is the sole exception.', 'bcs-smtp-manager' ); ?></div>
+								</div>
+							</div>
+						</div>
+
+						<div class="bcs-smtp-card">
+							<div class="bcs-smtp-card-header">
+								<p class="bcs-smtp-card-title"><span class="dashicons dashicons-controls-repeat"></span><?php esc_html_e( 'Failed Email Resend', 'bcs-smtp-manager' ); ?></p>
+								<p class="bcs-smtp-card-desc"><?php esc_html_e( 'When enabled, the content of an email is stored only if it fails to send, so you can resend it from the Email Log. Off by default.', 'bcs-smtp-manager' ); ?></p>
+							</div>
+							<div class="bcs-smtp-card-body">
+								<div class="bcs-smtp-toggle-row" style="margin-bottom:14px">
+									<div class="bcs-smtp-toggle-row-info">
+										<div class="bcs-smtp-toggle-row-label"><?php esc_html_e( 'Store failed email content', 'bcs-smtp-manager' ); ?></div>
+										<div class="bcs-smtp-toggle-row-desc"><?php esc_html_e( 'Required for the Resend button to work — has no effect on emails that send successfully', 'bcs-smtp-manager' ); ?></div>
+									</div>
+									<label class="bcs-smtp-toggle">
+										<input type="checkbox" id="bcs-smtp-store-failed-body" <?php checked( $store_failed_body ); ?>>
+										<span class="bcs-smtp-toggle-slider"></span>
+									</label>
+								</div>
+								<div class="bcs-smtp-field">
+									<label class="bcs-smtp-field-label" for="bcs-smtp-failed-body-retention"><?php esc_html_e( 'Retention (days)', 'bcs-smtp-manager' ); ?></label>
+									<input type="number" id="bcs-smtp-failed-body-retention" class="bcs-smtp-input" style="max-width:120px" value="<?php echo esc_attr( $failed_body_retention ); ?>" min="1" max="30">
+									<small style="color:var(--bcs-smtp-text-3);font-size:11px;margin-top:4px;display:block"><?php esc_html_e( 'Stored content is auto-purged after this many days, independent of the overall log retention setting.', 'bcs-smtp-manager' ); ?></small>
+								</div>
+								<div style="margin-top:14px">
+									<button type="button" id="bcs-smtp-save-resend-btn" class="bcs-smtp-btn bcs-smtp-btn-primary bcs-smtp-btn-sm">
+										<span class="dashicons dashicons-saved"></span><?php esc_html_e( 'Save', 'bcs-smtp-manager' ); ?>
+									</button>
+									<div id="bcs-smtp-resend-settings-msg" role="status" aria-live="polite" style="display:none;margin-top:10px;width:100%"></div>
 								</div>
 							</div>
 						</div>

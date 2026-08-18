@@ -80,17 +80,25 @@ class BCS_SMTP_DB {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		// Email log — every wp_mail() call is recorded here. Message body/headers are
-		// intentionally NOT in this schema — only delivery metadata is retained (see readme.txt).
+		// intentionally NOT in this schema by default — only delivery metadata is retained
+		// (see readme.txt). The `body`/`body_format` columns below are the sole exception:
+		// populated only for FAILED sends, only when the opt-in "Store failed email content"
+		// setting is enabled, and purged after a configurable retention window — see
+		// BCS_SMTP_Mailer::on_email_failed() and BCS_SMTP_Admin::run_log_pruning().
 		$sql = "CREATE TABLE {$this->email_log_table()} (
-			id           bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-			sent_at      datetime            NOT NULL,
-			subject      varchar(500),
-			from_address varchar(255),
-			to_address   text,
-			status       varchar(20)         NOT NULL DEFAULT 'pending',
-			error_msg    text,
-			message_id   varchar(255),
-			provider     varchar(50),
+			id             bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			sent_at        datetime            NOT NULL,
+			subject        varchar(500),
+			from_address   varchar(255),
+			to_address     text,
+			status         varchar(20)         NOT NULL DEFAULT 'pending',
+			error_msg      text,
+			message_id     varchar(255),
+			provider       varchar(50),
+			body           longtext,
+			body_format    varchar(10),
+			resend_count   smallint(5) unsigned NOT NULL DEFAULT 0,
+			last_resend_at datetime NULL,
 			PRIMARY KEY (id),
 			KEY sent_at         (sent_at),
 			KEY status          (status),
@@ -103,9 +111,12 @@ class BCS_SMTP_DB {
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}bptsm_incidents" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-		// Migration: drop body/headers columns from installs that pre-date 1.2 (dbDelta never drops columns).
+		// Migration: drop the legacy `headers` column from installs that pre-date 1.2 (dbDelta
+		// never drops columns). Note: `body` is deliberately NOT in this list from 1.2 onward —
+		// it was dropped in 1.1 but is re-added (conditionally populated) by the CREATE TABLE above
+		// to support the opt-in "Resend failed emails" feature.
 		$table = esc_sql( $this->email_log_table() );
-		foreach ( array( 'body', 'headers' ) as $col ) {
+		foreach ( array( 'headers' ) as $col ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$exists = $wpdb->get_var( $wpdb->prepare( "SHOW COLUMNS FROM {$table} LIKE %s", $col ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			if ( $exists ) {
@@ -244,6 +255,57 @@ class BCS_SMTP_DB {
 			$format,
 			array( '%d' )
 		);
+	}
+
+	/**
+	 * Store the message body for a failed send (opt-in, see BCS_SMTP_OPT_STORE_FAILED_BODY).
+	 * Never called for successful/unconfirmed sends.
+	 *
+	 * @param int    $id
+	 * @param string $body
+	 * @param string $format 'html'|'text'
+	 */
+	public function update_email_log_body( $id, $body, $format = 'text' ) {
+		global $wpdb;
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+			$this->email_log_table(),
+			array( 'body' => $body, 'body_format' => $format ),
+			array( 'id' => (int) $id ),
+			array( '%s', '%s' ),
+			array( '%d' )
+		);
+	}
+
+	/**
+	 * Bump the resend counter and timestamp on the original log row.
+	 * Called regardless of whether the resend attempt itself succeeds.
+	 *
+	 * @param int $id
+	 */
+	public function increment_resend_count( $id ) {
+		global $wpdb;
+		$table = esc_sql( $this->email_log_table() );
+		$wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+			"UPDATE {$table} SET resend_count = resend_count + 1, last_resend_at = %s WHERE id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			current_time( 'mysql' ),
+			(int) $id
+		) );
+	}
+
+	/**
+	 * Clear stored bodies of failed emails older than $days — independent of (and typically
+	 * shorter than) the overall log retention window, since bodies are more sensitive than metadata.
+	 *
+	 * @param int $days
+	 */
+	public function clear_old_failed_bodies( $days ) {
+		global $wpdb;
+		$table = esc_sql( $this->email_log_table() );
+		$days  = max( 1, (int) $days );
+		$wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+			"UPDATE {$table} SET body = NULL, body_format = NULL WHERE status = 'failed' AND body IS NOT NULL AND sent_at < DATE_SUB(NOW(), INTERVAL %d DAY)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$days
+		) );
 	}
 
 	/* ─────────────────────────────────────────────────────────────────── */

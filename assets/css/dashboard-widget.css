@@ -1,4 +1,4 @@
-/* SMTP Manager – Email Logs, Monitoring & Alerts — WP Dashboard widget (light theme, matches native dashboard widgets) */
+/* ByteCoreStack - SMTP & Health Monitor — WP Dashboard widget (light theme, matches native dashboard widgets) */
 .bcs-smtp-dash-widget{font-size:13px}
 
 .bcs-smtp-dash-widget__status{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:4px;margin-bottom:12px;background:#f6f7f7;border:1px solid #dcdcde}

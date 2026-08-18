@@ -51,6 +51,9 @@ $bcs_smtp_options = array(
 	'bcs_alert_webhook_url',
 	'bcs_slack_webhook_url',
 	'bcs_teams_webhook_url',
+	'bcs_google_chat_webhook_url',
+	'bcs_discord_webhook_url',
+	'bcs_custom_webhook_url',
 	'bcs_max_alert_count',
 	'bcs_alert_sent_count',
 	'bcs_report_schedule_enabled',
@@ -60,6 +63,8 @@ $bcs_smtp_options = array(
 	'bcs_log_prune_value',
 	'bcs_smtp_migrated_v2',
 	'bcs_db_version',
+	'bcs_store_failed_body',
+	'bcs_failed_body_retention_days',
 );
 foreach ( $bcs_smtp_options as $bcs_smtp_option ) {
 	delete_option( $bcs_smtp_option );

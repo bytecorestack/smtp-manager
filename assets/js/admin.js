@@ -166,7 +166,7 @@ var emailLogPage      = 1;
 var emailLogSearchTmr = null;
 
 function emailLogSkeletonHtml() {
-	var widths = [ 85, 150, 120, 120, 64, 90 ];
+	var widths = [ 85, 150, 120, 120, 64, 90, 70 ];
 	var row    = '<tr class="bcs-smtp-skeleton-row">' + widths.map( function ( w ) {
 		return '<td><span class="bcs-smtp-skel" style="width:' + w + 'px"></span></td>';
 	} ).join( '' ) + '</tr>';
@@ -195,10 +195,10 @@ function loadEmailLog( page ) {
 			$( '#bcs-smtp-log-prev' ).prop( 'disabled', page <= 1 );
 			$( '#bcs-smtp-log-next' ).prop( 'disabled', page >= r.data.pages );
 		} else {
-			$tbody.html( '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--bcs-smtp-text-3)">Error loading log.</td></tr>' );
+			$tbody.html( '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--bcs-smtp-text-3)">Error loading log.</td></tr>' );
 		}
 	} ).fail( function () {
-		$tbody.html( '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--bcs-smtp-text-3)">Request failed.</td></tr>' );
+		$tbody.html( '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--bcs-smtp-text-3)">Request failed.</td></tr>' );
 	} );
 }
 
@@ -588,6 +588,59 @@ $( document ).on( 'click', '#bcs-smtp-toggle-pw-btn', function () {
 	$input.attr( 'type', hidden ? 'text' : 'password' );
 	$icon.toggleClass( 'dashicons-visibility', ! hidden ).toggleClass( 'dashicons-hidden', hidden );
 	$btn.attr( 'aria-label', hidden ? 'Hide password' : 'Show password' );
+} );
+
+/* =====================================================================
+   RESEND FAILED EMAIL (Email Log tab)
+   ===================================================================== */
+$( document ).on( 'click', '.bcs-smtp-resend-btn', function () {
+	var $btn   = $( this );
+	var logId  = $btn.data( 'log-id' );
+	var orig   = $btn.html();
+
+	$btn.prop( 'disabled', true ).html( '<span class="dashicons dashicons-update bcs-smtp-spinning"></span> Resending…' );
+
+	$.post( bcsSmtpData.ajaxurl, {
+		action: 'bcs_smtp_resend_email',
+		nonce : bcsSmtpData.nonce,
+		log_id: logId,
+	} ).done( function ( r ) {
+		if ( r && r.success ) {
+			// Remove the button in place rather than reloading the table — the original
+			// row's status stays 'failed' (the resend created a separate log entry), so a
+			// full reload would just show the same Resend button again.
+			$btn.replaceWith( '<span class="bcs-smtp-badge bcs-smtp-badge-success">' +
+				'<span class="dashicons dashicons-yes"></span> Resent</span>' );
+		} else {
+			$btn.prop( 'disabled', false ).html( orig );
+			window.alert( ( r && r.data ) ? r.data : 'Resend failed.' );
+		}
+	} ).fail( function () {
+		$btn.prop( 'disabled', false ).html( orig );
+		window.alert( 'Request failed.' );
+	} );
+} );
+
+/* =====================================================================
+   RESEND SETTINGS (Config tab)
+   ===================================================================== */
+$( document ).on( 'click', '#bcs-smtp-save-resend-btn', function () {
+	var $btn = $( this );
+	var orig = $btn.html();
+
+	$btn.prop( 'disabled', true ).html( '<span class="dashicons dashicons-update bcs-smtp-spinning"></span> Saving…' );
+	$.post( bcsSmtpData.ajaxurl, {
+		action            : 'bcs_smtp_save_resend_settings',
+		nonce             : bcsSmtpData.nonce,
+		store_failed_body : $( '#bcs-smtp-store-failed-body' ).is( ':checked' ) ? 1 : 0,
+		retention_days    : $( '#bcs-smtp-failed-body-retention' ).val(),
+	} ).done( function ( r ) {
+		showInlineMsg( '#bcs-smtp-resend-settings-msg', r && r.success ? 'success' : 'error', ( r && r.data && r.data.message ) ? r.data.message : ( ( r && r.data ) ? r.data : 'Save failed.' ) );
+	} ).fail( function () {
+		showInlineMsg( '#bcs-smtp-resend-settings-msg', 'error', 'Request failed.' );
+	} ).always( function () {
+		$btn.prop( 'disabled', false ).html( orig );
+	} );
 } );
 
 /* =====================================================================

@@ -1,26 +1,26 @@
-=== SMTP Manager – Email Logs, Monitoring & Alerts ===
+=== ByteCoreStack - SMTP & Health Monitor ===
 Contributors: bytecorestack
-Tags: smtp, email, smtp alerts, email log, deliverability
+Tags: smtp, wordpress smtp, email log, smtp alerts, email monitoring
 Requires at least: 5.3
 Tested up to: 7.0
 Requires PHP: 7.2
-Stable tag: 1.1.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The WordPress SMTP plugin for reliable email delivery — full email log, health monitoring, and instant Slack, Teams, Discord & Google Chat alerts.
+The WordPress SMTP plugin that logs every email, monitors delivery health, and alerts you on Slack, Teams, Discord & Google Chat when it fails.
 
 == Description ==
 
-**Is your WordPress site silently failing to send emails?** Order confirmations, password resets, contact form notifications, shipping updates — when they don't land in the inbox, you're usually the last person to find out, often from an angry customer. SMTP Manager – Email Logs, Monitoring & Alerts is the WordPress SMTP plugin that fixes email deliverability at the source, logs every single send, and alerts your team the instant delivery breaks again — on Slack, Microsoft Teams, Google Chat, or Discord, completely free.
+**Is your WordPress site silently failing to send emails?** Order confirmations, password resets, contact form notifications, shipping updates — when they don't land in the inbox, you're usually the last person to find out, often from an angry customer. ByteCoreStack - SMTP & Health Monitor fixes email deliverability at the source, logs every single send, and alerts your team the instant delivery breaks again — on Slack, Microsoft Teams, Google Chat, or Discord, at no extra cost.
 
-Most WordPress SMTP plugins stop the moment your email starts sending again. This one keeps going: continuous SMTP health monitoring, a fully searchable email log with CSV export, scheduled delivery reports, and real-time failure alerts that many competing SMTP plugins lock behind a paid upgrade.
+This plugin doesn't stop the moment your email starts sending again. It keeps going: continuous SMTP health monitoring, a fully searchable email log with CSV export, scheduled delivery reports, and real-time failure alerts, all included.
 
 = Why your WordPress emails are failing =
 
 By default, WordPress sends email through your server's PHP `mail()` function. PHP mail has no authentication — no SPF, no DKIM, nothing that proves to Gmail, Outlook, or Yahoo that the message is legitimate. Most inbox providers either bin it as spam or drop it outright. That's why "WordPress not sending email" is one of the most common WordPress problems there is, and why every serious site needs proper SMTP — authenticated, encrypted mail delivery through a real mail server or transactional email provider.
 
-= How SMTP Manager fixes it =
+= How this plugin fixes it =
 
 The plugin reconfigures `wp_mail()` to send through the authenticated SMTP server you configure — your hosting provider, Gmail, Microsoft 365, or any transactional email service (SendGrid, Mailgun, Amazon SES, Brevo, Zoho, SMTP.com, and others all work over standard SMTP). Every email is logged with its delivery status, and an automated health check keeps testing your connection in the background — so instead of finding out about a broken mail server from an angry customer, you find out from a Slack message.
 
@@ -30,17 +30,19 @@ The plugin reconfigures `wp_mail()` to send through the authenticated SMTP serve
 * **Built-in quick-reference for popular providers** — Gmail / Google Workspace, Microsoft 365 / Outlook, Yahoo Mail, SendGrid, Amazon SES, and Mailgun host/port/encryption settings, right inside the settings page
 * **Full email log** — date, subject, sender, recipient, delivery status, and the actual error message for every email `wp_mail()` sends
 * **AJAX-driven search and filtering** — live search-as-you-type plus date-range presets (today through all time), no page reloads
+* **Resend failed emails** — an opt-in setting stores the content of an email only if it fails, so you can resend it straight from the Email Log instead of it being a dead end. Off by default; stored content auto-purges after a configurable number of days
 * **CSV export** of the filtered log for record-keeping or support tickets
 * **One-click "Send Test Email"** to verify your configuration instantly, with failure-type classification (authentication failure, SMTP rejection, or plugin/system error) so you know exactly what's wrong
 * **Scheduled HTML delivery reports** — daily, weekly, or monthly summary emails with a visual chart of sent/failed/unconfirmed volume
 * **Automatic log retention** — keep the last 30 days or the last 1,000 records, pruned automatically
 * **WordPress Dashboard widget** — SMTP health and 30-day send volume at a glance, without opening the plugin's settings page
+* **WP-CLI support** — `wp bcs-smtp test`, `wp bcs-smtp resend <id>`, and `wp bcs-smtp log list` for scripting test sends, resends, and log lookups from the command line or a CI/deploy pipeline
 * **Encrypted password storage** — your SMTP password is encrypted at rest, not stored as plaintext
 * **Dark-mode admin UI** built for clarity, not just decoration
 
-= 🔔 Real-time failure alerts — completely free =
+= 🔔 Real-time failure alerts =
 
-This is the feature most SMTP plugins put behind a premium plan. Here, it's free:
+Included at no extra cost:
 
 * **Automated SMTP health checks** via WordPress Cron — a real connection + EHLO + STARTTLS + AUTH test on the interval you choose, with no test email sent on success
 * **Five alert channels**: Slack, Microsoft Teams, Google Chat, Discord, and a Custom Webhook option that POSTs a structured JSON payload (`event`, `site_name`, `error_msg`, `consecutive_failures`, and more) for Zapier, Make, n8n, or your own endpoint
@@ -66,9 +68,9 @@ Anything that speaks standard SMTP with host/port/username/password authenticati
 * [Zoho Mail](https://www.zoho.com/mail/help/)
 * Yahoo Mail, SMTP.com, or your own hosting provider's mail server
 
-= 🆚 How this is different =
+= 🆚 What sets this plugin apart =
 
-Most SMTP plugins solve half the problem: they get your email sending again, and stop there. If the connection breaks again next month — expired app password, host changed something, provider outage — you won't know until someone tells you. Many plugins in this category also reserve email alerting (Slack, Teams, Discord notifications) for their paid tier. SMTP Manager – Email Logs, Monitoring & Alerts treats failure alerting as core functionality, not an upsell, because a delivery plugin that can't tell you when delivery breaks isn't finished doing its job.
+Getting your email sending again is only half the job. If the connection breaks next month — expired app password, host changed something, provider outage — you need to know before a customer tells you. ByteCoreStack - SMTP & Health Monitor treats failure alerting as core functionality, included for every user, because a delivery plugin that can't tell you when delivery breaks isn't finished doing its job.
 
 = Documentation & support =
 
@@ -147,6 +149,12 @@ The plugin activates and works on individual sites within a multisite network, b
 = How does log pruning work? =
 Log entries are pruned automatically once per day via WordPress Cron. Choose to keep either the last 30 days or the last 1,000 records — older entries beyond your choice are removed automatically so the table doesn't grow unbounded.
 
+= Can I resend a failed email? =
+Yes, if you've enabled "Store failed email content" in the Config tab first. This is off by default — email bodies are never stored otherwise, matching the plugin's normal metadata-only logging. When enabled, the content of an email is stored *only if it fails to send*, so a "Resend" button appears on that row in the Email Log. Resending creates a fresh log entry with its own delivery status; stored content is auto-purged after the number of days you configure (default 7), independent of your overall log retention setting.
+
+= Can I send test emails, resend failed emails, or check the log from the command line? =
+Yes. The plugin includes WP-CLI support: `wp bcs-smtp test you@example.com` sends a test email, `wp bcs-smtp resend <id>` resends a failed email by its log ID (same requirements as the admin Resend button — "Store failed email content" must have been enabled when it failed), and `wp bcs-smtp log list` lists recent log entries with `--status`, `--days`, and `--format` options. Handy for CI/deploy pipelines or server automation.
+
 = Is my SMTP password stored securely? =
 Yes. The password is encrypted at rest using a key derived from your WordPress installation's own salts before it's saved, not stored as plaintext.
 
@@ -193,12 +201,15 @@ If you enable Discord alerts, the plugin will POST a JSON failure notification t
 **6. Custom Webhook (optional)**
 If you enable the Custom Webhook channel, the plugin will POST a structured JSON failure notification to the URL you provide when consecutive SMTP failures are detected. This URL is entirely user-supplied — point it at Zapier, Make, n8n, or your own server. No data is sent unless you configure this channel.
 
-**7. Google Fonts API**
-The admin settings page loads two typefaces (DM Sans and DM Mono) from the Google Fonts API to render the admin UI. This request is made only by the administrator's browser when visiting the plugin settings page. No personal data from site visitors is ever transmitted.
-* Service: Google LLC
-* Privacy policy: https://policies.google.com/privacy
-* Terms of service: https://policies.google.com/terms
-* Font API endpoint: https://fonts.googleapis.com/
+**7. ipify.org (automatic, no configuration)**
+When determining the server's outbound IP address for connection diagnostics (used only if the server's own `SERVER_ADDR` is unavailable, e.g. in some local/Docker/proxy environments), the plugin makes a GET request to the ipify.org public IP-lookup API. No data is sent beyond the request itself; the response is just an IP address string.
+* Service: ipify (Randomize.io)
+* Privacy policy: https://www.ipify.org/
+
+**8. Microsoft 365 Service Status API (automatic, only when your configured SMTP host is Microsoft 365/Outlook)**
+When the automated SMTP health check (see "Real-time failure alerts") detects a connection failure and your configured SMTP host is `office365` or `outlook`, the plugin queries Microsoft's public service status API to check whether the failure is a known Microsoft-side outage before sending you an alert. No site or email data is sent — only an outbound GET request is made.
+* Service: Microsoft Corporation
+* Privacy policy: https://privacy.microsoft.com/en-us/privacystatement
 
 No data is collected, transmitted to, or processed by ByteCore Stack servers.
 
@@ -213,8 +224,24 @@ No data is collected, transmitted to, or processed by ByteCore Stack servers.
 7. Alert channel setup — Slack, Microsoft Teams, Google Chat, Discord, or a custom webhook
 8. SMTP configuration — encryption, authentication, and provider-specific settings
 9. A live failure alert delivered to a chat channel — real-time SMTP notification in action
+10. Email Log — a Resend button on a failed row
 
 == Changelog ==
+
+= 1.2.1 =
+**This is the first version published to WordPress.org since 1.1.0.** Everything below was built after 1.1.0 and is being released here for the first time — none of it shipped as a separate public update.
+
+**Renamed** from "SMTP Manager – Email Logs, Monitoring & Alerts" to "ByteCoreStack - SMTP & Health Monitor" for a clearer, more distinctive plugin name. Display name only — the plugin slug (`bcs-smtp-manager`) and all your settings are unchanged.
+
+**Resend failed emails** — a new opt-in "Store failed email content" setting (Config tab, off by default) retains the body of an email only when it fails to send, so a "Resend" button now appears on failed rows in the Email Log. Resending creates a fresh log entry with its own delivery status; stored content auto-purges after a configurable number of days (default 7), independently of your overall log retention setting. Successful and unconfirmed sends are never affected — this plugin's metadata-only logging is unchanged unless you explicitly enable this setting.
+
+**WP-CLI support** — `wp bcs-smtp test <email>`, `wp bcs-smtp resend <log_id>`, and `wp bcs-smtp log list` for scripted test sends, resends, and log lookups from the command line or a CI/deploy pipeline.
+
+**Directory compliance** — rewrote parts of the description and admin UI to remove comparative claims about other SMTP plugins, and confirmed the plugin's use of external services (SMTP server, alert webhooks, ipify.org, Microsoft 365 status API) is fully documented in the External Services section below, per WordPress.org directory guidelines.
+
+**Self-hosted admin fonts** — the admin UI no longer loads DM Sans/DM Mono from the Google Fonts CDN (`@import` in `admin.css`); it now uses the system font stack instead. Fixes a Plugin Check "offloaded content" error and removes an external request that was previously made on every visit to the settings page.
+
+**Readme fix** — `Tested up to` now uses major.minor format (`7.0`) instead of including a patch version, per the WordPress.org readme spec.
 
 = 1.1.0 =
 **Renamed** from "SMTP Manager by ByteCore Stack" to "SMTP Manager – Email Logs, Monitoring & Alerts" — display name only, the plugin slug and all your settings are unchanged.
@@ -245,6 +272,9 @@ No data is collected, transmitted to, or processed by ByteCore Stack servers.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+First update since 1.1.0. Renamed to "ByteCoreStack - SMTP & Health Monitor" (slug and settings unchanged), adds opt-in "Resend failed emails" and WP-CLI support (`wp bcs-smtp test|resend|log`). No settings change automatically.
 
 = 1.1.0 =
 Major update: full admin UI redesign, renamed to "SMTP Manager – Email Logs, Monitoring & Alerts" (slug unchanged), 3 new alert channels (Google Chat, Discord, Custom Webhook), a Dashboard widget, password encryption, and SSRF-hardened webhooks. Settings migrate automatically.

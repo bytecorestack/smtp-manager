@@ -43,14 +43,14 @@ class BCS_SMTP_Email_Template {
 	}
 
 	/**
-	 * The small "Sent from / via SMTP Manager" branding line
+	 * The small "Sent from / via ByteCoreStack SMTP" branding line
 	 * used in every plugin email footer. $extra is appended after the brand name
 	 * (e.g. a "Manage settings" link) so each template can still differ slightly.
 	 */
 	public static function brand_footer_line( $site_url, $site_name, $extra = '' ) {
 		return '<p style="margin:0;font-size:11px;color:#94a3b8">' .
 			'Sent from <a href="' . esc_url( $site_url ) . '" style="color:#6366f1;text-decoration:none">' . esc_html( $site_name ) . '</a> ' .
-			'via <strong style="color:#64748b">SMTP Manager</strong>' . $extra .
+			'via <strong style="color:#64748b">ByteCoreStack SMTP</strong>' . $extra .
 			'</p>';
 	}
 }

@@ -16,6 +16,10 @@ class BCS_SMTP_Mailer {
 	/** Log-row ID of the email currently being sent. */
 	public $pending_log_id = null;
 
+	/** Body/format of the email currently being sent — held in memory only, never persisted unless the send fails. */
+	private $pending_body        = '';
+	private $pending_body_format = 'text';
+
 	public function __construct( $db = null ) {
 		$this->db = $db;
 	}
@@ -103,8 +107,13 @@ class BCS_SMTP_Mailer {
 		$headers[]   = 'X-BPTSM-ID: ' . $tracking_id;
 		$args['headers'] = $headers;
 
-		// Note: message body/headers are intentionally NOT persisted to the log table —
-		// only delivery metadata is stored (see readme.txt "What is tracked").
+		// Note: message body/headers are NOT persisted to the log table for successful/unconfirmed
+		// sends — only delivery metadata is stored (see readme.txt "What is tracked"). The body is
+		// held here in memory only; it's written to the DB by on_email_failed() below, and only
+		// then, only when the send actually fails, and only if the opt-in retention setting is on.
+		$this->pending_body        = isset( $args['message'] ) ? (string) $args['message'] : '';
+		$this->pending_body_format = ( false !== stripos( implode( ' ', $headers ), 'text/html' ) ) ? 'html' : 'text';
+
 		$this->pending_log_id = $this->db->log_email( array(
 			'subject'      => isset( $args['subject'] ) ? $args['subject'] : '',
 			'from_address' => $from_address,
@@ -157,8 +166,64 @@ class BCS_SMTP_Mailer {
 		if ( $this->db && $this->pending_log_id ) {
 			$msg = is_wp_error( $error ) ? $error->get_error_message() : 'Unknown error';
 			$this->db->update_email_log_status( $this->pending_log_id, 'failed', $msg );
-			$this->pending_log_id = null;
+
+			if ( get_option( BCS_SMTP_OPT_STORE_FAILED_BODY, false ) && '' !== $this->pending_body ) {
+				$this->db->update_email_log_body( $this->pending_log_id, $this->pending_body, $this->pending_body_format );
+			}
+
+			$this->pending_log_id     = null;
+			$this->pending_body        = '';
+			$this->pending_body_format = 'text';
 		}
+	}
+
+	/* ─────────────────────────────────────────────────────────────────── */
+	/* Resend a failed email                                                */
+	/* ─────────────────────────────────────────────────────────────────── */
+
+	/**
+	 * Resend a previously logged, failed email using its stored body.
+	 * Re-enters the normal wp_mail()/capture/log hook chain, so a fresh log row
+	 * is created for the resend attempt — the original row is untouched other
+	 * than its resend_count/last_resend_at audit fields.
+	 *
+	 * @param  int $log_id
+	 * @return array { success: bool, message: string }
+	 */
+	public function resend_stored_email( $log_id ) {
+		if ( ! $this->db ) {
+			return array( 'success' => false, 'message' => __( 'Internal error — database unavailable.', 'bcs-smtp-manager' ) );
+		}
+
+		$row = $this->db->get_email_log_row( $log_id );
+		if ( ! $row ) {
+			return array( 'success' => false, 'message' => __( 'Log entry not found.', 'bcs-smtp-manager' ) );
+		}
+		if ( 'failed' !== $row['status'] ) {
+			return array( 'success' => false, 'message' => __( 'Only failed emails can be resent.', 'bcs-smtp-manager' ) );
+		}
+		if ( empty( $row['body'] ) ) {
+			return array( 'success' => false, 'message' => __( 'No stored content to resend — enable "Store failed email content" in the Config tab before the failure occurs.', 'bcs-smtp-manager' ) );
+		}
+		if ( empty( $row['to_address'] ) ) {
+			return array( 'success' => false, 'message' => __( 'Log entry has no recipient address.', 'bcs-smtp-manager' ) );
+		}
+
+		$headers = array();
+		if ( 'html' === $row['body_format'] ) {
+			$headers[] = 'Content-Type: text/html; charset=UTF-8';
+		}
+
+		$this->db->increment_resend_count( $log_id );
+
+		$sent = wp_mail( $row['to_address'], $row['subject'], $row['body'], $headers );
+
+		return array(
+			'success' => (bool) $sent,
+			'message' => $sent
+				? __( 'Resend attempted — check the Email Log for the new entry\'s delivery status.', 'bcs-smtp-manager' )
+				: __( 'wp_mail() returned false when resending — check the new log entry for details.', 'bcs-smtp-manager' ),
+		);
 	}
 
 	/* ─────────────────────────────────────────────────────────────────── */
@@ -286,7 +351,7 @@ class BCS_SMTP_Mailer {
 		if ( get_option( 'bcs_smtp_enabled' ) ) {
 			$enc = get_option( 'bcs_smtp_encryption', 'tls' );
 			return array(
-				'plugin'     => 'SMTP Manager (Built-in)',
+				'plugin'     => 'ByteCoreStack SMTP (Built-in)',
 				'host'       => get_option( 'bcs_smtp_host', '' ),
 				'port'       => (string) get_option( 'bcs_smtp_port', 587 ),
 				'encryption' => $enc,
@@ -746,7 +811,7 @@ class BCS_SMTP_Mailer {
   <!-- Body -->
   <tr><td style="padding:36px 40px">
     <p style="margin:0 0 24px;font-size:15px;color:#374151;line-height:1.6">
-      This is a test email from <strong>' . esc_html( $site_name ) . '</strong> to confirm that email delivery is working as expected through SMTP Manager.
+      This is a test email from <strong>' . esc_html( $site_name ) . '</strong> to confirm that email delivery is working as expected through ByteCoreStack SMTP.
     </p>
 
     <!-- Info grid -->
@@ -771,7 +836,7 @@ class BCS_SMTP_Mailer {
 
     <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px 18px;margin-bottom:0">
       <p style="margin:0;font-size:13px;color:#15803d;line-height:1.5">
-        <strong>All good!</strong> If you received this email, your WordPress site can send emails successfully. Check the Email Log tab in SMTP Manager for delivery history.
+        <strong>All good!</strong> If you received this email, your WordPress site can send emails successfully. Check the Email Log tab in ByteCoreStack SMTP for delivery history.
       </p>
     </div>
   </td></tr>

@@ -62,6 +62,8 @@ class BCS_SMTP_Core {
 		add_action( 'wp_ajax_bcs_smtp_save_report_schedule', array( $this->admin, 'ajax_save_report_schedule' ) );
 		add_action( 'wp_ajax_bcs_smtp_send_report_now',    array( $this->admin, 'ajax_send_report_now' ) );
 		add_action( 'wp_ajax_bcs_smtp_save_log_prune',     array( $this->admin, 'ajax_save_log_prune' ) );
+		add_action( 'wp_ajax_bcs_smtp_resend_email',       array( $this->admin, 'ajax_resend_email' ) );
+		add_action( 'wp_ajax_bcs_smtp_save_resend_settings', array( $this->admin, 'ajax_save_resend_settings' ) );
 	}
 
 	private function define_monitor_hooks() {
